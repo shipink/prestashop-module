@@ -26,7 +26,7 @@ class Shipink extends Module
 
         $this->name = 'shipink';
         $this->tab = 'shipping_logistics';
-        $this->version = '1.0.6';
+        $this->version = '1.0.7';
         $this->author = 'Shipink';
         $this->need_instance = 0;
         $this->ps_versions_compliancy = [
@@ -152,6 +152,17 @@ class Shipink extends Module
             'resource' => 'order_slip',
             'method' => 'GET',
         ]);
+
+        // Vouchers: Shipink creates one when the merchant refunds a return as a
+        // coupon, and reads it back by its code. It never changes or deletes one.
+        // A voucher is named in every language of the shop, so it reads those too.
+        foreach ([['cart_rules', 'GET'], ['cart_rules', 'POST'], ['languages', 'GET']] as $grant) {
+            Db::getInstance()->insert('webservice_permission', [
+                'id_webservice_account' => (int) $key->id,
+                'resource' => $grant[0],
+                'method' => $grant[1],
+            ]);
+        }
 
         Configuration::updateValue('SHIPINK_WEBSERVICE_KEY_ID', (int) $key->id);
 
