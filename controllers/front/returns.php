@@ -21,7 +21,7 @@ if (!defined('_PS_VERSION_')) {
 /**
  * The return block's order resolver: buyers know a PrestaShop order by its
  * reference, Shipink by its id. Answers {"order":"<id>"} for the reference's
- * order whose e-mail or address phone is the buyer's, else 404.
+ * order whose e-mail or delivery phone is the buyer's, else 404.
  */
 class ShipinkReturnsModuleFrontController extends ModuleFrontController
 {
@@ -33,17 +33,16 @@ class ShipinkReturnsModuleFrontController extends ModuleFrontController
 
         if ($reference !== '' && trim($contact) !== '') {
             $rows = Db::getInstance()->executeS(
-                'SELECT o.`id_order`, c.`email`, ad.`phone` AS delivery_phone, ad.`phone_mobile` AS delivery_mobile,
-                    ai.`phone` AS invoice_phone, ai.`phone_mobile` AS invoice_mobile
+                'SELECT o.`id_order`, c.`email`, ad.`phone` AS delivery_phone, ad.`phone_mobile` AS delivery_mobile
                 FROM `' . _DB_PREFIX_ . 'orders` o
                 LEFT JOIN `' . _DB_PREFIX_ . 'customer` c ON c.`id_customer` = o.`id_customer`
                 LEFT JOIN `' . _DB_PREFIX_ . 'address` ad ON ad.`id_address` = o.`id_address_delivery`
-                LEFT JOIN `' . _DB_PREFIX_ . 'address` ai ON ai.`id_address` = o.`id_address_invoice`
                 WHERE o.`reference` = \'' . pSQL($reference) . '\'
+                    AND o.`id_shop` = ' . (int) $this->context->shop->id . '
                 ORDER BY o.`id_order`'
             );
             foreach ((array) $rows as $row) {
-                $phones = [$row['delivery_phone'], $row['delivery_mobile'], $row['invoice_phone'], $row['invoice_mobile']];
+                $phones = [trim((string) $row['delivery_phone']) !== '' ? $row['delivery_phone'] : $row['delivery_mobile']];
                 if (ShipinkReturnsWidget::contactMatches($contact, $row['email'], $phones)) {
                     $found = (int) $row['id_order'];
                     break;

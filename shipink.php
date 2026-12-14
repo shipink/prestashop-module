@@ -122,7 +122,7 @@ class Shipink extends Module
 
         $block = $this->renderReturnsBlock();
         $cms['content'] = preg_replace_callback(
-            '#<p>\s*\[shipink_returns\]\s*</p>|\[shipink_returns\]#',
+            '#<p[^>]*>(?:\s|&nbsp;)*\[shipink_returns\](?:\s|&nbsp;)*</p>|\[shipink_returns\]#',
             function () use ($block) {
                 return $block;
             },
@@ -147,7 +147,7 @@ class Shipink extends Module
             'shop' => ShipinkReturnsWidget::shop('https://' . $defaultShop->domain_ssl . '/'),
             'locale' => (string) $this->context->language->iso_code,
             'heading' => (string) Configuration::get('SHIPINK_RETURNS_HEADING'),
-            'resolver' => $this->context->link->getModuleLink($this->name, 'returns', [], true),
+            'resolver' => $this->context->link->getModuleLink($this->name, 'returns', [], null),
         ]);
 
         return $this->context->smarty->fetch($this->local_path . 'views/templates/hook/returns.tpl');
