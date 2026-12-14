@@ -23,10 +23,11 @@ class Shipink extends Module
     public function __construct()
     {
         require_once __DIR__ . '/classes/WebserviceSpecificManagementOrdersExtended.php';
+        require_once __DIR__ . '/classes/ShipinkReturnsWidget.php';
 
         $this->name = 'shipink';
         $this->tab = 'shipping_logistics';
-        $this->version = '1.0.7';
+        $this->version = '1.0.8';
         $this->author = 'Shipink';
         $this->need_instance = 0;
         $this->ps_versions_compliancy = [
@@ -50,12 +51,15 @@ class Shipink extends Module
             && $this->registerHook('addWebserviceResources')
             && $this->registerHook('actionGetAdminOrderButtons')
             && $this->registerHook('displayAdminOrder')
+            && $this->registerHook('filterCmsContent')
             && $this->createWebserviceKey();
     }
 
     public function uninstall()
     {
         $this->deleteWebserviceKey();
+        Configuration::deleteByName('SHIPINK_RETURNS_HEADING');
+        Configuration::deleteByName('SHIPINK_RETURNS_ACCENT');
 
         return parent::uninstall();
     }
@@ -103,6 +107,50 @@ class Shipink extends Module
 
         return '<a class="btn btn-default" href="' . htmlspecialchars($this->getShipinkOrderUrl((int) $params['id_order'])) . '" target="_blank" rel="noopener noreferrer">'
             . htmlspecialchars($this->l('Open in Shipink')) . '</a>';
+    }
+
+    /**
+     * [shipink_returns] in a CMS page becomes the storefront return block
+     * (the Shopify theme block / WooCommerce short code of Shipink's other plugins).
+     */
+    public function hookFilterCmsContent(array $params)
+    {
+        $cms = $params['object'];
+        if (!isset($cms['content']) || strpos($cms['content'], '[shipink_returns]') === false) {
+            return $params;
+        }
+
+        $block = $this->renderReturnsBlock();
+        $cms['content'] = preg_replace_callback(
+            '#<p>\s*\[shipink_returns\]\s*</p>|\[shipink_returns\]#',
+            function () use ($block) {
+                return $block;
+            },
+            $cms['content']
+        );
+        $params['object'] = $cms;
+
+        return $params;
+    }
+
+    private function renderReturnsBlock()
+    {
+        $defaultShop = new Shop((int) Configuration::get('PS_SHOP_DEFAULT'));
+        $base = defined('SHIPINK_RETURNS_BASE') ? SHIPINK_RETURNS_BASE : '';
+
+        $this->context->smarty->assign('shipink_returns', [
+            'css' => $this->_path . 'views/css/shipink-returns.css?v=' . $this->version,
+            'js' => $this->_path . 'views/js/shipink-returns.js?v=' . $this->version,
+            'accent' => ShipinkReturnsWidget::accent(Configuration::get('SHIPINK_RETURNS_ACCENT')),
+            'endpoint' => ShipinkReturnsWidget::endpoint($base),
+            // The default shop's domain: the one the Shipink account was connected with.
+            'shop' => ShipinkReturnsWidget::shop('https://' . $defaultShop->domain_ssl . '/'),
+            'locale' => (string) $this->context->language->iso_code,
+            'heading' => (string) Configuration::get('SHIPINK_RETURNS_HEADING'),
+            'resolver' => $this->context->link->getModuleLink($this->name, 'returns', [], true),
+        ]);
+
+        return $this->context->smarty->fetch($this->local_path . 'views/templates/hook/returns.tpl');
     }
 
     /**
@@ -195,6 +243,12 @@ class Shipink extends Module
             }
         }
 
+        if (Tools::isSubmit('save_shipink_returns')) {
+            Configuration::updateValue('SHIPINK_RETURNS_HEADING', trim((string) Tools::getValue('SHIPINK_RETURNS_HEADING')));
+            Configuration::updateValue('SHIPINK_RETURNS_ACCENT', trim((string) Tools::getValue('SHIPINK_RETURNS_ACCENT')));
+            $html .= $this->displayConfirmation($this->l('Return form settings saved.'));
+        }
+
         $html .= $this->renderForm();
 
         return $html;
@@ -215,6 +269,8 @@ class Shipink extends Module
             'module_name' => $this->displayName,
             'webservice_key' => $webserviceKey,
             'action_url' => Tools::safeOutput($_SERVER['REQUEST_URI']),
+            'returns_heading' => (string) Configuration::get('SHIPINK_RETURNS_HEADING'),
+            'returns_accent' => (string) Configuration::get('SHIPINK_RETURNS_ACCENT'),
         ]);
 
         return $this->context->smarty->fetch($this->local_path . 'views/templates/admin/configure.tpl');

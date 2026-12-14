@@ -26,5 +26,13 @@ $_MODULE['<{shipink}prestashop>shipink_8bb993d4703db12ecdd6f9ec30a66e49'] = 'Det
 $_MODULE['<{shipink}prestashop>shipink_6e8a999d2703f06f25340b75fd3487c2'] = 'Shipink Entegrasyonu';
 $_MODULE['<{shipink}prestashop>shipink_03dc51b7f7ac5b25444532911ab6699f'] = 'Web servis anahtarı oluşturulamadı.';
 $_MODULE['<{shipink}prestashop>shipink_3cbf170c9d6d3d02b02ed3a3492db38a'] = 'Shipink\'te aç';
+$_MODULE['<{shipink}prestashop>shipink_36d77db7a41621789c1c60fcb98d72c6'] = 'İade formu ayarları kaydedildi.';
+$_MODULE['<{shipink}prestashop>shipink_0940441c1cb2fdf7dca23e58c2e34da1'] = 'İade formu';
+$_MODULE['<{shipink}prestashop>shipink_375f8cadea9dff2f20be5ecfe3225ff1'] = 'İade formunu bir CMS sayfasında göstermek için sayfaya (Tasarım > Sayfalar) [shipink_returns] yazın: alıcı sipariş referansını ya da numarasını ve siparişte kullandığı e-posta veya telefonu girer, ürünleri seçer ve iade talebi açar. Yalnız Shipink\'in bu mağaza için kargoya verdiği siparişler bulunur. Alıcının tarayıcısı bu bilgileri ve eklenen fotoğrafları Shipink\'e (ship.ink) gönderir.';
+$_MODULE['<{shipink}prestashop>shipink_0101316665d4f82adaa26d86fbbb2d6e'] = 'Başlık';
+$_MODULE['<{shipink}prestashop>shipink_50f2dfa647c6fb5ef1143212241d8f46'] = 'Boş: mağazanın dilinde "İade talebi".';
+$_MODULE['<{shipink}prestashop>shipink_175fc2dd557f01dc3e0c98f813c9b5ef'] = 'Vurgu rengi';
+$_MODULE['<{shipink}prestashop>shipink_13d196dfaba52b4252abed9e00454d4a'] = '#rgb veya #rrggbb. Boş ya da geçersiz: #111827.';
+$_MODULE['<{shipink}prestashop>shipink_c9cc8cce247e49bae79f15173ce97354'] = 'Kaydet';
 
 return $_MODULE;
